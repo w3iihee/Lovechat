@@ -404,9 +404,6 @@ img{display:block;}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   .pinbar{background:rgba(255,255,255,.92);}
 }
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-  .pinbar{background:rgba(255,255,255,.92);}
-}
 .pinbar.is-on{display:flex;position:relative;z-index:2;}
 /* 第170单 · 纪念日提醒与置顶消息共存：提醒块占整行，置顶消息保持原来那一行。
    （.pinbar--due 时整栏变成纵向两段；只有提醒没有置顶时就是一段。） */
@@ -1265,7 +1262,7 @@ button.sayw{border:1px solid var(--acc-s);background:var(--acc-f);cursor:pointer
 .sayw.on{background:var(--acc);border-color:var(--acc);color:var(--on-acc);box-shadow:var(--sh-s);}
 .sayw.on svg{width:11px;height:11px;margin-right:2px;}
 .saybar{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:8px 10px;
-  background:var(--acc-f);border-radius:var(--r-s);font-size:calc(calc(12px * var(--fk,1)) * var(--fk,1));color:var(--ink);}
+  background:var(--acc-f);border-radius:var(--r-s);font-size:calc(12px * var(--fk,1));color:var(--ink);}
 .saybar__n{flex:1;letter-spacing:.5px;}
 .saybar .ops{display:flex;gap:6px;flex:none;}
 /* 第200单 · 字卡批量选择：勾选框 + 已选条 */
@@ -4359,8 +4356,7 @@ function normTodoLib(v){
         else if(c&&typeof c.text==='string')t=c.text;
         t=String(t||'').trim();
         if(!t)continue;
-        var id=(c&&typeof c.id==='string'&&c.id)?c.id:uid('tc');
-        if(items.some(function(x){return x.text===t;}))continue;   /* 同一分组里同文本只留一条 */
+       if(items.some(function(x){return x.text===t;}))continue; /* 同一分组里同文本只留一条 */
         items.push({id:id,text:t.slice(0,120)});
       }
     }
