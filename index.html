@@ -2132,6 +2132,19 @@ button.sayw{border:1px solid var(--acc-s);background:var(--acc-f);cursor:pointer
   font-size:calc(12px * var(--fk,1));
   line-height:1.55;
 }
+.wx-mom-panel .momlikes{
+  padding-bottom:6px;
+  margin-bottom:4px;
+  border-bottom:1px solid rgba(0,0,0,.1);
+}
+.wx-mom-panel .momcmts > *{
+  padding:5px 0;
+  border-bottom:1px solid rgba(0,0,0,.1);
+}
+.wx-mom-panel .momcmts > *:last-child{
+  border-bottom:none;
+  padding-bottom:0;
+}
 /* 第184单 · 搜索框下面的时间筛选 chip（用户「朋友圈可以按时间搜索内容」）。
    观感照发布面板那排位置 chip（.mompl）：同样的圆角胶囊、同样的选中态；
    横向可滑（月份多了不换行把搜索框撑高），滚动条藏掉。 */
@@ -17994,7 +18007,6 @@ if(act==='m-stk'){RT.stkFor='mom';openPanelStk();return;}
     toast('评论已删除');
     return;
   }
-  if(act==='m-detail'){RT.momOpen=sid;openSheet('动态详情',momCmtSheetHTML(sid));return;}
   if(act==='m-readall'){momMarkSeen();renderMoments();paintTab();toast('都看过啦');return;}
   if(act==='m-del'){
     var md=findMoment(sid);
