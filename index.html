@@ -8678,6 +8678,50 @@ window.momCardHTML=function(m,compact){
   }
 };
 window.momCardHTML=momCardHTML;
+window.momImgsOf=function(m){
+        if(!m)return [];
+        if(Array.isArray(m.imgs)&&m.imgs.length)return m.imgs.slice(0,9);
+        return m.img?[m.img]:[];
+      };
+      window.openMomImgPreview=function(urls,idx){
+        if(!Array.isArray(urls)||!urls.length)return;
+        var cur=Math.max(0,Math.min(urls.length-1,Number(idx)||0));
+        var old=document.getElementById('wxMomPreviewMask');
+        if(old)old.remove();
+        var mask=document.createElement('div');
+        mask.id='wxMomPreviewMask';
+        mask.className='wx-img-preview';
+        function render(){
+          mask.innerHTML=
+            '<div class="wx-img-preview__top">'+
+              '<span>'+(cur+1)+' / '+urls.length+'</span>'+
+              '<button type="button" class="wx-img-preview__close" aria-label="关闭预览">×</button>'+
+            '</div>'+
+            '<div class="wx-img-preview__body">'+
+              (urls.length>1?'<button type="button" class="wx-img-preview__nav prev" aria-label="上一张">‹</button>':'')+
+              '<img src="'+esc(urls[cur])+'" alt="预览图片">'+
+              (urls.length>1?'<button type="button" class="wx-img-preview__nav next" aria-label="下一张">›</button>':'')+
+            '</div>';
+          var closeBtn=mask.querySelector('.wx-img-preview__close');
+          if(closeBtn)closeBtn.onclick=function(e){e.stopPropagation();mask.remove();};
+          var prevBtn=mask.querySelector('.wx-img-preview__nav.prev');
+          if(prevBtn)prevBtn.onclick=function(e){e.stopPropagation();cur=(cur-1+urls.length)%urls.length;render();};
+          var nextBtn=mask.querySelector('.wx-img-preview__nav.next');
+          if(nextBtn)nextBtn.onclick=function(e){e.stopPropagation();cur=(cur+1)%urls.length;render();};
+        }
+        mask.onclick=function(){mask.remove();};
+        render();
+        document.body.appendChild(mask);
+      };
+      window.momImgsHTML=function(m){
+        var list=window.momImgsOf(m);
+        if(!list.length)return '';
+        return '<div class="wx-mom-grid">'+list.map(function(s,i){
+          return '<button type="button" class="wx-mom-grid__item" data-act="m-img-view" data-mid="'+esc(m.id||'')+'" data-idx="'+i+'" aria-label="查看图片 '+(i+1)+'">'+
+            '<img src="'+esc(s)+'" alt="图片 '+(i+1)+'" loading="lazy">'+
+          '</button>';
+        }).join('')+'</div>';
+      };
 window.momFeedHTML=function(){
   var list=window.momSearchList();
   var q=String(RT.momQ||'').trim();
