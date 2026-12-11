@@ -8625,45 +8625,7 @@ function momCmtsHTML(m){
   }).join('')+'</div>';
 }
 /* 第142单 · 一条动态的图片清单：新的多图 imgs 优先，旧档的单张 img 折成 [img]（老动态不变样） */
-if(act==='m-img'){
-        var mx0=9;
-        RT.momImgs=Array.isArray(RT.momImgs)?RT.momImgs:[];
-        if(RT.momImgs.length>=mx0){toast('一条动态最多 9 张图');return;}
-        if(typeof window.ossPut!=='function'||(typeof window.ossReady==='function'&&!window.ossReady())){
-          toast('云端 OSS 未就绪，请先检查 OSS 配置');
-          return;
-        }
-        pickMultiRaw('image/*',function(files){
-          if(!files||!files.length)return;
-          var room=mx0-RT.momImgs.length;
-          var take=Array.prototype.slice.call(files,0,room);
-          if(files.length>room)toast('最多 9 张，这次先上传 '+room+' 张');
-          var left=take.length;
-          var failCount=0;
-          var lastErr='';
-          var done=function(){
-            if(--left>0)return;
-            if(typeof openMomSheet==='function')openMomSheet();
-            if(failCount>0){
-              toast('有 '+failCount+' 张图片上传云端 OSS 失败'+(lastErr?'：'+lastErr:''));
-            }
-          };
-          take.forEach(function(item){
-            var blob=(item&&item.blob)?item.blob:item;
-            if(!blob){failCount++;done();return;}
-            window.ossPut(blob,function(url,err){
-              if(!err&&url){
-                RT.momImgs.push(url);
-              }else{
-                failCount++;
-                lastErr=err||'上传失败';
-              }
-              done();
-            });
-          });
-        });
-        return;
-      }
+
 /* 单条动态卡片。feed 页给精简操作，详情页给完整操作 —— 靠 compact 区分，不写两套 */
 window.momCardHTML=function(m,compact){
   var mine=m.dir==='me';
@@ -18065,6 +18027,54 @@ if(act==='m-stk'){RT.stkFor='mom';openPanelStk();return;}
   }
   if(act==='m-stk-clear'){RT.momStk=null;openMomSheet();return;}
   if(act==='m-pub'){publishMoment();return;}
+  if(act==='m-img'){
+        var mx0=9;
+        RT.momImgs=Array.isArray(RT.momImgs)?RT.momImgs:[];
+        if(RT.momImgs.length>=mx0){toast('一条动态最多 9 张图');return;}
+        if(typeof window.ossPut!=='function'||(typeof window.ossReady==='function'&&!window.ossReady())){
+          toast('云端 OSS 未就绪，请先检查 OSS 配置');
+          return;
+        }
+        pickMultiRaw('image/*',function(files){
+          if(!files||!files.length)return;
+          var room=mx0-RT.momImgs.length;
+          var take=Array.prototype.slice.call(files,0,room);
+          if(files.length>room)toast('最多 9 张，这次先上传 '+room+' 张');
+          var left=take.length;
+          var failCount=0;
+          var lastErr='';
+          var done=function(){
+            if(--left>0)return;
+            if(typeof openMomSheet==='function')openMomSheet();
+            if(failCount>0){
+              toast('有 '+failCount+' 张图片上传云端 OSS 失败'+(lastErr?'：'+lastErr:''));
+            }
+          };
+          take.forEach(function(item){
+            var blob=(item&&item.blob)?item.blob:item;
+            if(!blob){failCount++;done();return;}
+            window.ossPut(blob,function(url,err){
+              if(!err&&url){
+                RT.momImgs.push(url);
+              }else{
+                failCount++;
+                lastErr=err||'上传失败';
+              }
+              done();
+            });
+          });
+        });
+        return;
+      }
+      if(act==='m-img-view'){
+        var viewEl=el&&el.getAttribute('data-act')==='m-img-view'?el:(e.target&&e.target.closest?e.target.closest('[data-act="m-img-view"]'):null);
+        var mid=viewEl?(viewEl.getAttribute('data-mid')||''):'';
+        var idx=viewEl?Number(viewEl.getAttribute('data-idx')||0):0;
+        var mObj=typeof findMoment==='function'?findMoment(mid):null;
+        var list=mObj&&typeof window.momImgsOf==='function'?window.momImgsOf(mObj):[];
+        if(list.length&&typeof window.openMomImgPreview==='function')window.openMomImgPreview(list,idx);
+        return;
+      }
   if(act==='m-like'){momToggleLike(sid);return;}
   if(act==='m-cmt'){openMomCmtSheet(sid);return;}
   /* 第149单 · 评论带表情包：打开选择器 → 选中写进 RT.momCmtStk → 回评论面板。 */
