@@ -16947,10 +16947,7 @@ document.addEventListener('click',function(e){
       修法：只有真的点在"背景"上才开。输入控件 / 搜索框（连框里的图标和留白）/ 可编辑区都不算背景；
       `.momcover`（换封面）与动态列表里各有自己的 act，本来就会先被 closer 命中，不受影响。
       注意：**没有**把动态列表排除掉 —— "点空白处改背景"是第151单的既有行为，不在本单范围内。 */
-  if(act==='mombg-sheet'){
-    if(e.target.closest('input,textarea,select,[contenteditable="true"],.momsearch'))return;
-    window.openMomBgSheet();return;
-  }
+ /* 已移除点击朋友圈弹出“朋友圈背景”抽屉，仅保留在设置的朋友圈位置调整不透明度 */
   if(act==='mombg-up'){
     /* 第72单 · 同 bg-up：朋友圈背景也是"整屏铺满"，必须走等比压缩（方形裁剪会放大+裁没） */
     pickBgImage(function(d){
