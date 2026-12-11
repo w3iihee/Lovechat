@@ -2204,6 +2204,88 @@ button.sayw{border:1px solid var(--acc-s);background:var(--acc-f);cursor:pointer
   cursor:pointer;
   flex-shrink:0;
 }
+.wx-mom-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:4px;
+  margin-top:6px;
+  max-width:100%;
+}
+.wx-mom-grid__item{
+  display:block;
+  width:100%;
+  aspect-ratio:1 / 1;
+  padding:0;
+  margin:0;
+  border:none;
+  border-radius:0;
+  overflow:hidden;
+  background:rgba(128,128,128,.08);
+  cursor:pointer;
+}
+.wx-mom-grid__item img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  border-radius:0;
+}
+.wx-img-preview{
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  background:rgba(0,0,0,.92);
+  display:flex;
+  flex-direction:column;
+}
+.wx-img-preview__top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:12px 16px;
+  color:#fff;
+  font-size:14px;
+}
+.wx-img-preview__close{
+  border:none;
+  background:transparent;
+  color:#fff;
+  font-size:26px;
+  line-height:1;
+  cursor:pointer;
+  padding:0 6px;
+}
+.wx-img-preview__body{
+  flex:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  padding:12px;
+  overflow:hidden;
+}
+.wx-img-preview__body img{
+  max-width:100%;
+  max-height:100%;
+  object-fit:contain;
+  border-radius:0;
+}
+.wx-img-preview__nav{
+  position:absolute;
+  top:50%;
+  transform:translateY(-50%);
+  width:38px;
+  height:38px;
+  border:none;
+  border-radius:50%;
+  background:rgba(255,255,255,.18);
+  color:#fff;
+  font-size:22px;
+  line-height:1;
+  cursor:pointer;
+}
+.wx-img-preview__nav.prev{left:12px;}
+.wx-img-preview__nav.next{right:12px;}
 /* 第184单 · 搜索框下面的时间筛选 chip（用户「朋友圈可以按时间搜索内容」）。
    观感照发布面板那排位置 chip（.mompl）：同样的圆角胶囊、同样的选中态；
    横向可滑（月份多了不换行把搜索框撑高），滚动条藏掉。 */
@@ -8543,22 +8625,45 @@ function momCmtsHTML(m){
   }).join('')+'</div>';
 }
 /* 第142单 · 一条动态的图片清单：新的多图 imgs 优先，旧档的单张 img 折成 [img]（老动态不变样） */
-window.momImgsOf=function(m){
-  if(!m)return [];
-  if(m.imgs&&m.imgs.length)return m.imgs.slice(0,window.MOM_IMGS_MAX||9);
-  return m.img?[m.img]:[];
-};
-/* 图片区：1 张沿用原来那张大图（不改旧观感）；多张走九宫格，**每格 1:1**（单主工单：
-   多张图片时显示比例为 1 比 1）。列数照微信的规矩：2 张/4 张 = 2 列，其余 = 3 列。 */
-window.momImgsHTML=function(m){
-  var list=window.momImgsOf(m);
-  if(!list.length)return '';
-  if(list.length===1)return '<div class="momimg"><img src="'+esc(list[0])+'" alt="图片" loading="lazy"></div>';
-  var cols=(list.length===2||list.length===4)?2:3;
-  return '<div class="momgrid momgrid--'+cols+'">'+list.map(function(s){
-    return '<span class="momgrid__c"><img src="'+esc(s)+'" alt="图片" loading="lazy"></span>';
-  }).join('')+'</div>';
-};
+if(act==='m-img'){
+        var mx0=9;
+        RT.momImgs=Array.isArray(RT.momImgs)?RT.momImgs:[];
+        if(RT.momImgs.length>=mx0){toast('一条动态最多 9 张图');return;}
+        if(typeof window.ossPut!=='function'||(typeof window.ossReady==='function'&&!window.ossReady())){
+          toast('云端 OSS 未就绪，请先检查 OSS 配置');
+          return;
+        }
+        pickMultiRaw('image/*',function(files){
+          if(!files||!files.length)return;
+          var room=mx0-RT.momImgs.length;
+          var take=Array.prototype.slice.call(files,0,room);
+          if(files.length>room)toast('最多 9 张，这次先上传 '+room+' 张');
+          var left=take.length;
+          var failCount=0;
+          var lastErr='';
+          var done=function(){
+            if(--left>0)return;
+            if(typeof openMomSheet==='function')openMomSheet();
+            if(failCount>0){
+              toast('有 '+failCount+' 张图片上传云端 OSS 失败'+(lastErr?'：'+lastErr:''));
+            }
+          };
+          take.forEach(function(item){
+            var blob=(item&&item.blob)?item.blob:item;
+            if(!blob){failCount++;done();return;}
+            window.ossPut(blob,function(url,err){
+              if(!err&&url){
+                RT.momImgs.push(url);
+              }else{
+                failCount++;
+                lastErr=err||'上传失败';
+              }
+              done();
+            });
+          });
+        });
+        return;
+      }
 /* 单条动态卡片。feed 页给精简操作，详情页给完整操作 —— 靠 compact 区分，不写两套 */
 window.momCardHTML=function(m,compact){
   var mine=m.dir==='me';
@@ -17884,38 +17989,7 @@ if(act==='set-ord-reset'){
   /* 第142单 · 一条动态最多 9 张图（单主对照微信九宫格）。
      与第123单的单张 mumImg 的区别：这里**一次可以选多张**（安卓相册支持多选），
      逐张读、逐张压，收满 9 张就停；队列在 RT.momImgs，发布时才落成 m.imgs。 */
-  if(act==='m-img'){
-    var mx0=window.MOM_IMGS_MAX||9;
-    if((RT.momImgs||[]).length>=mx0){toast('一条动态最多 '+mx0+' 张图');return;}
-    pickMultiRaw('image/*',function(files){
-      if(!files||!files.length)return;
-      var room=mx0-(RT.momImgs||[]).length;
-      var take=[];
-      for(var q=0;q<files.length&&take.length<room;q++)take.push(files[q]);
-      if(files.length>room)toast('最多 '+mx0+' 张，这次先收下 '+room+' 张');
-      var left=take.length;
-      var done=function(msg){ if(--left>0)return; openMomSheet(); if(msg)toast(msg); };
-      take.forEach(function(f){
-        var fr=new FileReader();
-        fr.onload=function(){
-          var im=new Image();
-          im.onload=function(){
-            var url=fitDataUrl(im,1280,0.82);
-            /* 再判一次上限：多张并发读回来时，防止抢过 9 张 */
-            if(url&&(RT.momImgs||[]).length<(window.MOM_IMGS_MAX||9)){
-              RT.momImgs.push({src:url,w:im.naturalWidth,h:im.naturalHeight});
-              done('图片已选好');
-            }else done(url?'':'这张图读不出来，换一张试试');
-          };
-          im.onerror=function(){done('这张图读不出来，换一张试试');};
-          im.src=fr.result;
-        };
-        fr.onerror=function(){done('读文件失败，换一张试试');};
-        fr.readAsDataURL(f);
-      });
-    });
-    return;
-  }
+  f(act==='m-img')
   /* 去掉队列里的第 i 张（缩略图右上角那个 ×） */
   if(act==='m-img-del'){
     var di=Math.round(+el.getAttribute('data-i'));
