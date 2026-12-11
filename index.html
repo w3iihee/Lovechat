@@ -2885,6 +2885,18 @@ html.dragging{touch-action:none;user-select:none;-webkit-user-select:none;-webki
       <div class="sp-build">Building World · 构建世界</div>
     </div>
   </div>
+  <script>
+(function(){
+  try{
+    var img=document.getElementById('splashTaAvImg');
+    var cached=localStorage.getItem('lovechat_splash_ta_av')||'';
+    if(img&&cached){
+      img.src=cached;
+      img.style.display='block';
+    }
+  }catch(_e){}
+})();
+</script>
   <div id="callLayer" aria-hidden="true"></div>
   <div id="coLayer" aria-hidden="true"></div>
   <div id="coMini" data-act="co-back" aria-hidden="true" role="button" aria-label="回到陪伴"></div>
@@ -8007,12 +8019,19 @@ function syncSplashTaAv(){
           if(!src&&window.S){
             src=S.taAv||S.taAvatar||(S.ta&&S.ta.avatar)||'';
           }
+          if(!src){
+            try{src=localStorage.getItem('lovechat_splash_ta_av')||'';}catch(_s){}
+          }
           if(src){
+            try{localStorage.setItem('lovechat_splash_ta_av',src);}catch(_k){}
             img.onerror=function(){
+              try{localStorage.removeItem('lovechat_splash_ta_av');}catch(_r){}
               img.removeAttribute('src');
               img.style.display='none';
             };
-            img.src=src;
+            if(img.getAttribute('src')!==src){
+              img.src=src;
+            }
             img.style.display='block';
           }else{
             img.removeAttribute('src');
@@ -8022,7 +8041,7 @@ function syncSplashTaAv(){
       }
       window.syncSplashTaAv=syncSplashTaAv;
       syncSplashTaAv();
-      setInterval(syncSplashTaAv,800);
+      setInterval(syncSplashTaAv,300);
 /* ---------- 主题 / 通用（第30单：6 预设 + 自选色）----------
    预设：值全在 CSS :root[data-theme=…] 里，JS 一个字都不写 —— 观感与改动前**逐像素一致**。
    自选：把所选色拆成六个变量 + 两档阴影，写成 documentElement 的**内联样式**；
