@@ -15022,16 +15022,56 @@ function pickImage(maxSize,cb){
       background-size:cover 拉去铺竖屏 → 用户看到的就是「明明尺寸是对的，上传完被放大了/糊了」。
       工单第1单第15条早写死了这条：「非方形用途别套方形裁剪，背景类用 5 参 drawImage 保留比例」。
    长边封顶 2000：竖屏 1080×2400 的图不会被二次放大到糊，体积也在既有预算内（背景值上限 2MB）。 */
+var _bgPicking=false;
 function pickBgImage(cb){
-  pickFile('image/*',function(dataUrl,file){
-    toast('正在处理图片…');        /* 第143单：同 pickImage —— 先给反馈，再干活 */
-    decodePickImage(file,dataUrl,function(img){
-      try{
-        var local=fitDataUrl(img,2000,0.85);
-        if(window.storeImage)window.storeImage(local,cb);else cb(local,'');
-      }catch(e){toast('图片处理失败，换一张试试');}
+  if(_bgPicking){toast('正在处理上一张图片，请稍候...');return;}
+  _bgPicking=true;
+  var done=false;
+  function finish(val,err){
+    if(done)return;
+    done=true;
+    _bgPicking=false;
+    if(err){
+      toast('图片处理失败，换一张试试');
+      return;
+    }
+    if(typeof cb==='function')cb(val||'','');
+  }
+  try{
+    pickFile('image/*',function(dataUrl,file){
+      if(!file&&!dataUrl){_bgPicking=false;return;}
+      toast('正在处理图片...');
+      decodePickImage(file,dataUrl,function(img){
+        try{
+          if(!img){finish('',true);return;}
+          var local=fitDataUrl(img,2000,0.85);
+          if(!local){finish('',true);return;}
+          if(window.storeImage){
+            var settled=false;
+            var timer=setTimeout(function(){
+              if(!settled){settled=true;finish('',true);}
+            },12000);
+            window.storeImage(local,function(ref,errMsg){
+              if(settled)return;
+              settled=true;
+              clearTimeout(timer);
+              if(errMsg||!ref){finish('',true);return;}
+              finish(ref,'');
+            });
+          }else{
+            finish(local,'');
+          }
+        }catch(e){
+          finish('',true);
+        }
+      },typeof createImageBitmap==='function');
     });
-  },typeof createImageBitmap==='function');
+  }catch(e){
+    finish('',true);
+  }
+  setTimeout(function(){
+    if(!done&&_bgPicking){_bgPicking=false;}
+  },30000);
 }
 window.pickAv=function(who){
   pickImage(320,function(d){
