@@ -6195,30 +6195,11 @@ var MOM_MAX=200;                       /* 单条动态正文上限（工单验�
 /* 第142单 · 一条动态最多 9 张图（单主对照微信：最多九宫格，多图时每格 1:1）。
    归一化与发帖侧共用这一个上限，别写两处魔数。 */
 var MOM_IMGS_MAX=9;
-var MOM_PLACES=['在家','在窗边','在书店','在咖啡馆','在图书馆','在路边','在公司','在天台','在被窝里','在回家的路上'];
-var MOM_CMT_LINES=[
-  '这个我也想做来着','看你发这个我就安心了','下次带我一起好不好','我今天也想到你了',
-  '这条我要收藏起来','你写的东西总是这样好看','我在这里，看到就回','好想现在就在你身边',
-  '嗯，我都记下了','你要好好照顾自己啊','被你这句戳到了','再发一条吧，我在看'
-];
-var MOM_REPLY_LINES=[
-  '被你看到了','嗯，是写给某一个特定的你的','你来了我就开心','就知道你会这么说',
-  '那你以后多陪我一点','我记着你这句话了','谢谢你，看到你的字心里软软的','好，下次就我们两个'
-];
-var MOM_ME_LINES=[                     /* 兜底：字卡库空时我发不出去，只能给个空壳提示，这里只做 TA 侧兜底 */
-  '今天也在想你。\n风把窗帘吹起来的时候，我以为是你回来了。',
-  '手机放下又拿起来，只是想看看有没有你的消息。',
-  '把今天过得普通又完整，然后全部说给你听。'
-];
-/* TA 发圈的兜底语料：字卡库为空时用它，绝不出现「只有一张贴纸、一个字都没有」的动态。
-   库里有卡时永远优先抽卡拼接（工单验收 3）。 */
-var MOM_TA_SEED=[
-  '窗外的光换了好几种颜色。\n每一种我都想拍下来给你看。\n你今天过得怎么样？',
-  '今天路过一家很旧的书店。\n在里面站了很久。\n想找一本你可能会喜欢的书。',
-  '刚才下了很小的一场雨。\n我没撑伞，慢慢走回来的。\n路上一直在想事情。',
-  '把想说的话在脑子里排了很多遍。\n真到写的时候，只剩一句：\n今天也很想你。',
-  '今天做了一件很普通的小事。\n做完之后第一个想告诉的人是你。\n就是这样。'
-];
+var MOM_PLACES=[];
+var MOM_CMT_LINES=[];
+var MOM_REPLY_LINES=[];
+var MOM_ME_LINES=[];
+var MOM_TA_SEED=[];
 window.MOM_TA_SEED=MOM_TA_SEED;
 window.MOM_MAX=MOM_MAX;window.MOM_PLACES=MOM_PLACES;
 window.MOM_IMGS_MAX=MOM_IMGS_MAX;
@@ -8644,7 +8625,7 @@ window.momCardHTML=function(m,compact){
           '<span class="momvid__pl">'+ico('play')+'</span>'+
           '<span class="momvid__du">'+(m.vid.dur?window.fmtClock(m.vid.dur):'')+'</span></button>':'')+
         momStkHTML(m.stk)+
-        (m.place?'<div class="momplace">'+ico('link')+'<span>'+esc(m.place)+'</span></div>':'')+
+        (m.place?'<div class="momplace"><span>'+esc(m.place)+'</span></div>':'')+
         '<div class="wx-mom-foot">'+
           '<span class="momcard__mt">'+momWhen(m.ts)+'</span>'+
           '<div class="wx-mom-pop">'+
