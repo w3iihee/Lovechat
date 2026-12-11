@@ -2025,6 +2025,29 @@ button.sayw{border:1px solid var(--acc-s);background:var(--acc-f);cursor:pointer
 .mompl{padding:6px 12px;border-radius:999px;font-size:calc(11.5px * var(--fk,1));letter-spacing:.5px;
   color:var(--ink2);background:var(--card);border:1px solid var(--line);}
 .mompl.on{color:var(--on-acc);background:var(--acc);border-color:transparent;}
+.wx-mom-panel--flat .momlikes{
+  display:flex;
+  align-items:flex-start;
+  gap:6px;
+  padding-bottom:6px;
+  border-bottom:1px solid rgba(128,128,128,.16);
+}
+.wx-mom-panel--flat .momcmts{
+  display:flex;
+  flex-direction:column;
+  gap:0;
+}
+.wx-mom-panel--flat .momcmts .momcmt{
+  padding:5px 0;
+  border-bottom:1px solid rgba(128,128,128,.12);
+}
+.wx-mom-panel--flat .momcmts .momcmt:last-child{
+  border-bottom:none;
+  padding-bottom:0;
+}
+.wx-mom-panel--flat .momlikes+.momcmts{
+  margin-top:4px;
+}
 /* 微信朋友圈式卡片与右下角 .. 气泡菜单（保留 .momcard__del 右上角删除键与背景图变量） */
 .screen--mom .momcard{
   position:relative;
@@ -8491,11 +8514,10 @@ window.momCardHTML=function(m,compact){
             '<span class="wx-mom-sep"></span>'+
             '<button type="button" data-act="m-cmt" data-id="'+m.id+'">'+
               ico('edit')+'<span>评论'+(cmts.length?'('+cmts.length+')':'')+'</span></button>'+
-            (compact?'<span class="wx-mom-sep"></span><button type="button" data-act="m-detail" data-id="'+m.id+'"><span>展开</span></button>':'')+
           '</div>'+
           '<button type="button" class="wx-mom-dots" aria-label="点赞和评论">··</button>'+
         '</div>'+
-        ((momLikeHTML(m)||momCmtsHTML(m))?('<div class="wx-mom-panel">'+momLikeHTML(m)+momCmtsHTML(m)+'</div>'):'')+
+        ((momLikeHTML(m)||momCmtsHTML(m))?('<div class="wx-mom-panel wx-mom-panel--flat">'+momLikeHTML(m)+momCmtsHTML(m)+'</div>'):'')+
       '</div>'+
     '</div>';
 
@@ -16947,7 +16969,7 @@ document.addEventListener('click',function(e){
       修法：只有真的点在"背景"上才开。输入控件 / 搜索框（连框里的图标和留白）/ 可编辑区都不算背景；
       `.momcover`（换封面）与动态列表里各有自己的 act，本来就会先被 closer 命中，不受影响。
       注意：**没有**把动态列表排除掉 —— "点空白处改背景"是第151单的既有行为，不在本单范围内。 */
- /* 已移除点击朋友圈弹出“朋友圈背景”抽屉，仅保留在设置的朋友圈位置调整不透明度 */
+ 
   if(act==='mombg-up'){
     /* 第72单 · 同 bg-up：朋友圈背景也是"整屏铺满"，必须走等比压缩（方形裁剪会放大+裁没） */
     pickBgImage(function(d){
