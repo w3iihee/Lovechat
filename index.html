@@ -2876,7 +2876,7 @@ html.dragging{touch-action:none;user-select:none;-webkit-user-select:none;-webki
         <span class="ring r1"></span><span class="ring r2"></span>
         <span class="dot dot--a"></span><span class="dot dot--b"></span>
         <span class="halo"></span>
-        <span class="mascot" id="splashMascot"></span>
+        <<span class="mascot" id="splashMascot"><img id="splashTaAvImg" alt="" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:50%;"></span>
       </div>
       <div class="sp-en">Loading</div>
       <div class="sp-title">Lovechat</div>
@@ -7998,7 +7998,27 @@ window.avFallback=function(img,who){
   if(box.firstChild)img.parentNode.replaceChild(box.firstChild,img);
   else img.remove();
 };
-
+function syncSplashTaAv(){
+        var img=document.getElementById('splashTaAvImg');
+        if(!img)return;
+        var src=(typeof TA_AV==='function'?TA_AV():'')||'';
+        if(src){
+          if(img.getAttribute('src')!==src){
+            img.src=src;
+          }
+          img.style.display='block';
+          img.onerror=function(){
+            img.removeAttribute('src');
+            img.style.display='none';
+          };
+        }else{
+          img.removeAttribute('src');
+          img.style.display='none';
+        }
+      }
+      window.syncSplashTaAv=syncSplashTaAv;
+      syncSplashTaAv();
+      setInterval(syncSplashTaAv,1000);
 /* ---------- 主题 / 通用（第30单：6 预设 + 自选色）----------
    预设：值全在 CSS :root[data-theme=…] 里，JS 一个字都不写 —— 观感与改动前**逐像素一致**。
    自选：把所选色拆成六个变量 + 两档阴影，写成 documentElement 的**内联样式**；
@@ -8404,7 +8424,7 @@ window.pairAnnivOf=function(){
    · 倒数日（只数一次）：数"还剩几天" —— 「距考试还有 22 天」/「考试 已经过去 3 天」
    日期读不出来时统一给「日期读不出来」，与列表页 annivCardHTML 同一句。 */
 window.pairAnnivText=function(a){
-  if(!a)return {cap:'Pair Card · 纪念日',pill:'点这里，选一条纪念日或倒数日',sub:''};
+  if(!a)return {cap:'ANNIVERSARY · 纪念日',pill:'点这里，选一条纪念日或倒数日',sub:''};
   var nx=window.annivNext?window.annivNext(a):null;
   var cap='Pair Card · '+((window.ANNIV_KIND&&window.ANNIV_KIND[a.kind])||'纪念日');
   var pill;
