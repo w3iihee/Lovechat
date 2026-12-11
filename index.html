@@ -8713,6 +8713,27 @@ window.momImgsOf=function(m){
         render();
         document.body.appendChild(mask);
       };
+      document.addEventListener('click',function(e){
+        var viewEl=e.target&&e.target.closest?e.target.closest('[data-act="m-img-view"]'):null;
+        if(!viewEl)return;
+        if(e.preventDefault)e.preventDefault();
+        if(e.stopPropagation)e.stopPropagation();
+        if(e.stopImmediatePropagation)e.stopImmediatePropagation();
+        var mid=viewEl.getAttribute('data-mid')||'';
+        var idx=Number(viewEl.getAttribute('data-idx')||0);
+        var directSrc=viewEl.getAttribute('data-src')||'';
+        var mObj=typeof findMoment==='function'?findMoment(mid):null;
+        var list=mObj&&typeof window.momImgsOf==='function'?window.momImgsOf(mObj):[];
+        if(!list.length&&directSrc)list=[directSrc];
+        if(!list.length){
+          var card=viewEl.closest('.momcard,[data-mid]');
+          var imgs=card?Array.prototype.slice.call(card.querySelectorAll('[data-act="m-img-view"] img, .wx-mom-grid__item img')):[];
+          list=imgs.map(function(im){return im.getAttribute('src')||'';}).filter(Boolean);
+        }
+        if(list.length&&typeof window.openMomImgPreview==='function'){
+          window.openMomImgPreview(list,idx);
+        }
+      },true);
       window.momImgsHTML=function(m){
         var list=window.momImgsOf(m);
         if(!list.length)return '';
@@ -17995,7 +18016,7 @@ if(act==='set-ord-reset'){
   /* 第142单 · 一条动态最多 9 张图（单主对照微信九宫格）。
      与第123单的单张 mumImg 的区别：这里**一次可以选多张**（安卓相册支持多选），
      逐张读、逐张压，收满 9 张就停；队列在 RT.momImgs，发布时才落成 m.imgs。 */
-  f(act==='m-img')
+ 
   /* 去掉队列里的第 i 张（缩略图右上角那个 ×） */
   if(act==='m-img-del'){
     var di=Math.round(+el.getAttribute('data-i'));
