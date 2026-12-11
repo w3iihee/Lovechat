@@ -2876,7 +2876,7 @@ html.dragging{touch-action:none;user-select:none;-webkit-user-select:none;-webki
         <span class="ring r1"></span><span class="ring r2"></span>
         <span class="dot dot--a"></span><span class="dot dot--b"></span>
         <span class="halo"></span>
-        <span class="mascot" id="splashMascot" style="display:flex;align-items:center;justify-content:center;overflow:hidden;"><img id="splashTaAvImg" alt="" style="display:none;width:82% !important;height:82% !important;object-fit:cover !important;border-radius:50% !important;"></span>
+        <span class="mascot" id="splashMascot" style="display:flex;align-items:center;justify-content:center;overflow:hidden;"><img id="splashTaAvImg" alt="" style="display:none;width:95% !important;height:95% !important;object-fit:cover !important;border-radius:50% !important;"></span>
       </div>
       <div class="sp-en">Loading</div>
       <div class="sp-title">Lovechat</div>
@@ -8008,14 +8008,12 @@ function syncSplashTaAv(){
             src=S.taAv||S.taAvatar||(S.ta&&S.ta.avatar)||'';
           }
           if(src){
-            if(img.getAttribute('src')!==src){
-              img.src=src;
-            }
-            img.style.display='block';
             img.onerror=function(){
               img.removeAttribute('src');
               img.style.display='none';
             };
+            img.src=src;
+            img.style.display='block';
           }else{
             img.removeAttribute('src');
             img.style.display='none';
@@ -8024,7 +8022,7 @@ function syncSplashTaAv(){
       }
       window.syncSplashTaAv=syncSplashTaAv;
       syncSplashTaAv();
-      setInterval(syncSplashTaAv,1000);
+      setInterval(syncSplashTaAv,800);
 /* ---------- 主题 / 通用（第30单：6 预设 + 自选色）----------
    预设：值全在 CSS :root[data-theme=…] 里，JS 一个字都不写 —— 观感与改动前**逐像素一致**。
    自选：把所选色拆成六个变量 + 两档阴影，写成 documentElement 的**内联样式**；
