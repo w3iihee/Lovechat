@@ -7999,22 +7999,28 @@ window.avFallback=function(img,who){
   else img.remove();
 };
 function syncSplashTaAv(){
-        var img=document.getElementById('splashTaAvImg');
-        if(!img)return;
-        var src=(typeof TA_AV==='function'?TA_AV():'')||'';
-        if(src){
-          if(img.getAttribute('src')!==src){
-            img.src=src;
+        try{
+          var img=document.getElementById('splashTaAvImg');
+          if(!img)return;
+          var src='';
+          if(typeof TA_AV==='function')src=TA_AV()||'';
+          if(!src&&window.S){
+            src=S.taAv||S.taAvatar||(S.ta&&S.ta.avatar)||'';
           }
-          img.style.display='block';
-          img.onerror=function(){
+          if(src){
+            if(img.getAttribute('src')!==src){
+              img.src=src;
+            }
+            img.style.display='block';
+            img.onerror=function(){
+              img.removeAttribute('src');
+              img.style.display='none';
+            };
+          }else{
             img.removeAttribute('src');
             img.style.display='none';
-          };
-        }else{
-          img.removeAttribute('src');
-          img.style.display='none';
-        }
+          }
+        }catch(_e){}
       }
       window.syncSplashTaAv=syncSplashTaAv;
       syncSplashTaAv();
