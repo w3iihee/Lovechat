@@ -8898,7 +8898,7 @@ window.momSheetHTML=function(){
   }).join('');
   var myStkCount=stkTotal();
   return '<div class="field"><span class="field__lb">这一刻想说什么（'+MOM_MAX+' 字内）</span>'+
-      '<textarea id="momTx" data-inp="momTx" maxlength="'+MOM_MAX+'" placeholder="写给 '+esc(TA_NAME())+' 看的一句话…">'+esc(RT.momDraft||'')+'</textarea>'+
+      '<textarea id="momTx" data-inp="momTx" maxlength="'+MOM_MAX+'" placeholder=" ">'+esc(RT.momDraft||'')+'</textarea>'+
       '<div class="momcount'+(len>=MOM_MAX?' momcount--full':'')+'" id="momCount">'+len+' / '+MOM_MAX+'</div></div>'+
     (RT.momStk?'<div class="mompick"><span class="mompick__lb">已选贴纸</span>'+momStkHTML(RT.momStk,'momstk momstk--sel')+
       '<button class="mini" data-act="m-stk-clear">去掉</button></div>':'')+
