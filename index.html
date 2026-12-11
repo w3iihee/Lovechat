@@ -2145,6 +2145,51 @@ button.sayw{border:1px solid var(--acc-s);background:var(--acc-f);cursor:pointer
   border-bottom:none;
   padding-bottom:0;
 }
+.wx-cmt-box{
+  padding:4px 0 8px;
+}
+.wx-cmt-row{
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.wx-cmt-row textarea{
+  flex:1;
+  min-height:36px;
+  max-height:90px;
+  padding:7px 10px;
+  border-radius:6px;
+  border:1px solid var(--line);
+  background:var(--card);
+  color:var(--ink);
+  font-size:calc(13.5px * var(--fk,1));
+  line-height:1.4;
+  resize:none;
+}
+.wx-cmt-emo{
+  height:36px;
+  padding:0 10px;
+  border-radius:6px;
+  border:1px solid var(--line);
+  background:var(--card);
+  color:var(--ink2);
+  font-size:16px;
+  line-height:1;
+  cursor:pointer;
+  flex-shrink:0;
+}
+.wx-cmt-send{
+  height:36px;
+  padding:0 12px;
+  border-radius:6px;
+  border:none;
+  background:var(--acc);
+  color:var(--on-acc);
+  font-size:13px;
+  font-weight:600;
+  cursor:pointer;
+  flex-shrink:0;
+}
 /* 第184单 · 搜索框下面的时间筛选 chip（用户「朋友圈可以按时间搜索内容」）。
    观感照发布面板那排位置 chip（.mompl）：同样的圆角胶囊、同样的选中态；
    横向可滑（月份多了不换行把搜索框撑高），滚动条藏掉。 */
@@ -8718,19 +8763,17 @@ window.momCmtSheetHTML=function(id){
      单独放一个「取消回复」，不然用户没法退回普通评论。 */
   var repBar=RT.momReply?('<div class="momcmt__reping"><span>回复 '+esc(RT.momReply.nm)+'</span>'+
       '<button class="mini" data-act="m-cmt-unre">取消回复</button></div>'):'';
-  return momCardHTML(m,false)+
-    '<div class="field" style="margin-top:14px"><span class="field__lb">评论这条动态</span>'+
-      repBar+
-      '<textarea id="momCmt" data-inp="momCmt" maxlength="'+MOM_MAX+'" placeholder="说点什么…">'+esc(RT.momCmt||'')+'</textarea>'+
-      (picked?'<div class="momcmt__pick"><span class="momcmt__picklb">带一张表情：</span>'+
-        window.stkArtHTML(picked,56)+
-        '<button class="mini" data-act="m-cmt-stk-clear" aria-label="去掉这张表情">去掉</button></div>':'')+
-    '</div>'+
-    '<div class="momcmt__ops">'+
-      '<button class="mini" data-act="m-cmt-stk" data-id="'+id+'">'+(picked?'换一张表情':'发表情')+'</button>'+
-      '<button class="bigbtn" data-act="m-cmt-send" data-id="'+id+'" style="flex:1;margin:0">发评论</button>'+
-    '</div>'+
-    (cmts?('<div class="momcmts momcmts--panel">'+cmts+'</div>'):'');
+  return '<div class="wx-cmt-box">'+
+          repBar+
+          '<div class="wx-cmt-row">'+
+            '<textarea id="momCmt" data-inp="momCmt" rows="1" maxlength="'+MOM_MAX+'" placeholder="发表评论:">'+esc(RT.momCmt||'')+'</textarea>'+
+            '<button type="button" class="wx-cmt-emo" data-act="m-cmt-stk" data-id="'+id+'" aria-label="'+(picked?'换一张表情':'发表情')+'">'+(picked?'换表情':'☺')+'</button>'+
+            '<button type="button" class="wx-cmt-send" data-act="m-cmt-send" data-id="'+id+'">发送</button>'+
+          '</div>'+
+          (picked?'<div class="momcmt__pick"><span class="momcmt__picklb">带一张表情：</span>'+
+            window.stkArtHTML(picked,56)+
+            '<button type="button" class="mini" data-act="m-cmt-stk-clear" aria-label="去掉这张表情">去掉</button></div>':'')+
+        '</div>';
 };
 /* ⚠️ keepDraft=true 时不清草稿：从表情选择器回来要保住已输入的文字和已选的表情，
    否则「打了一半字 → 去选表情 → 回来字没了」。首次打开（keepDraft 不传）才重置。 */
