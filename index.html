@@ -2167,16 +2167,30 @@ button.sayw{border:1px solid var(--acc-s);background:var(--acc-f);cursor:pointer
   resize:none;
 }
 .wx-cmt-emo{
+  width:36px;
   height:36px;
-  padding:0 10px;
-  border-radius:6px;
-  border:1px solid var(--line);
-  background:var(--card);
-  color:var(--ink2);
-  font-size:16px;
-  line-height:1;
+  padding:0;
+  border-radius:50%;
+  border:none;
+  background:transparent;
+  color:var(--acc);
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
   cursor:pointer;
   flex-shrink:0;
+  transition:transform .14s ease,background-color .14s ease,color .14s ease;
+}
+.wx-cmt-emo.is-picked{
+  background:color-mix(in srgb,var(--acc) 14%,transparent);
+}
+.wx-cmt-emo:active{
+  transform:scale(.92);
+}
+.wx-cmt-emo__svg{
+  display:block;
+  width:20px;
+  height:20px;
 }
 .wx-cmt-send{
   height:36px;
@@ -8767,7 +8781,14 @@ window.momCmtSheetHTML=function(id){
           repBar+
           '<div class="wx-cmt-row">'+
             '<textarea id="momCmt" data-inp="momCmt" rows="1" maxlength="'+MOM_MAX+'" placeholder="发表评论:">'+esc(RT.momCmt||'')+'</textarea>'+
-            '<button type="button" class="wx-cmt-emo" data-act="m-cmt-stk" data-id="'+id+'" aria-label="'+(picked?'换一张表情':'发表情')+'">'+(picked?'换表情':'☺')+'</button>'+
+            '<button type="button" class="wx-cmt-emo'+(picked?' is-picked':'')+'" data-act="m-cmt-stk" data-id="'+id+'" aria-label="'+(picked?'换一张表情':'发表情')+'" title="'+(picked?'已选表情，点击更换':'发表情')+'">'+
+              '<svg class="wx-cmt-emo__svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+
+                '<circle cx="12" cy="12" r="9"></circle>'+
+                '<circle cx="9.2" cy="10.2" r="1.15" fill="currentColor" stroke="none"></circle>'+
+                '<circle cx="14.8" cy="10.2" r="1.15" fill="currentColor" stroke="none"></circle>'+
+                '<path d="M8.5 14.3c1 1.6 2.2 2.4 3.5 2.4s2.5-.8 3.5-2.4"></path>'+
+              '</svg>'+
+            '</button>'+
             '<button type="button" class="wx-cmt-send" data-act="m-cmt-send" data-id="'+id+'">发送</button>'+
           '</div>'+
           (picked?'<div class="momcmt__pick"><span class="momcmt__picklb">带一张表情：</span>'+
