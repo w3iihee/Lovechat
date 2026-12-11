@@ -8503,7 +8503,7 @@ window.renderMore=function(){
         var pa=window.pairAnnivOf(),tx=window.pairAnnivText(pa);
         var bg=(pa&&pa.bg)||S.anniv.bg;                    /* 选中的那条有自己的背景就优先用它 */
         var scr=(pa&&pa.bg)?(pa.scr!=null?pa.scr:S.anniv.scr):S.anniv.scr;
-        return '<button class="pcard'+(bg?' pcard--bg':'')+'" data-act="pair-anniv" aria-label="选择这张卡显示哪一条纪念日"'+
+        return '<button class="pcard'+(bg?' pcard--bg':'')+'" data-act="pair-anniv" aria-label="Lovechat"'+
           (bg?(' style="background-image:url('+bg+');--scrim-a:rgba(255,255,255,'+((+scr||72)/100).toFixed(2)+')"'):'')+'>'+
           (bg?'<span class="pcard__scrim" aria-hidden="true"></span>':'')+
           '<span class="pcard__cap">'+esc(tx.cap)+'</span>'+
@@ -8515,10 +8515,10 @@ window.renderMore=function(){
       })()+
       /* 第47单：搜索框已按用户要求删除；这一行右侧补上「调整顺序」入口。
          （.hquote 的 ::after 是那根虚线，靠 order 把它排到按钮之前，否则线会跑到按钮右边去） */
-      '<div class="hquote hquote--row">待开启 · 收纳在此'+
+      '<div class="hquote hquote--row">其它'+
         '<button class="mini" data-act="more-order">调整顺序</button></div>'+
       '<div class="grid" id="moreGrid">'+soonHtml+'</div>'+
-      '<div class="about">梦角 · MENGJIAO · 字卡传讯站</div>'+
+      '<div class="about">Lovechat</div>'+
     '</div>'+
   '</section>';
   window.paintAnnivScrim();     /* 第35单：柔光强度写进 --scrim-a/--scrim-b（滑杆拖完只刷这层，不整页重绘） */
@@ -8527,7 +8527,7 @@ window.renderMore=function(){
 };
 /* ==========================================================================
    第4单 · 朋友圈
-   信息流七要素：头像 / 名字 / 时间 / 文字 / 贴纸图 / 所在位置 / 点赞数 + 评论列表。
+   信息流七要素：头像 / 名字 / 时间 / 文字 / 贴纸图 / 小尾巴 / 点赞数 + 评论列表。
    TA 动态的文案来自字卡库抽 2~5 张拼接（引擎在 30_act），贴纸复用第9单资产。
    头像铁律：全站头像只走 avSpan()，本屏一个写死的头像引用都没有。
    ========================================================================== */
@@ -8738,7 +8738,7 @@ window.momFeedHTML=function(){
   return list.map(function(m){return momCardHTML(m,true);}).join('');
 };
 /* 第170单 · 用户清单第 7 条「朋友圈添加搜索内容功能（放在左上角）」。
-   搜索口径：正文 + 所在位置 + 评论文字（我自己写的和 TA 写的都算），不区分大小写。
+   搜索口径：正文 +小尾巴 + 评论文字（我自己写的和 TA 写的都算），不区分大小写。
    ⚠️ 没开时间筛选时只在**已经取出的前 60 条**里搜（与列表同样的窗口），不是全库扫 ——
       否则搜出一条 300 条以前的动态、列表里却翻不到它，用户会觉得点不动。
    第184单 · 用户「朋友圈可以按时间搜索内容」：加了时间筛选（RT.momWhen）。
@@ -8842,13 +8842,13 @@ window.momSheetHTML=function(){
       '<div class="momcount'+(len>=MOM_MAX?' momcount--full':'')+'" id="momCount">'+len+' / '+MOM_MAX+'</div></div>'+
     (RT.momStk?'<div class="mompick"><span class="mompick__lb">已选贴纸</span>'+momStkHTML(RT.momStk,'momstk momstk--sel')+
       '<button class="mini" data-act="m-stk-clear">去掉</button></div>':'')+
-    '<div class="field"><span class="field__lb">所在位置（可留空）</span><div class="mompls">'+places+'</div>'+
+    '<div class="field"><span class="field__lb">小尾巴（选填）</span><div class="mompls">'+places+'</div>'+
       /* 第79单 · 也可以**自己写**（用户要求）：跟上面那些预设共用同一个 RT.momPlace，
          所以点预设会填进这里、在这里打字也等于选了预设之外的任意位置。 */
-      '<input class="txt ossin momplace" id="momPlaceIn" data-inp="momPlace" maxlength="20" value="'+esc(RT.momPlace||'')+'" placeholder="也可以自己写，比如「在阳台」" spellcheck="false" aria-label="自定义位置" style="margin-top:8px">'+
+      '<input class="txt ossin momplace" id="momPlaceIn" data-inp="momPlace" maxlength="20" value="'+esc(RT.momPlace||'')+'" placeholder=" " spellcheck="false" aria-label="自定义位置" style="margin-top:8px">'+
       (RT.momPlace?'<button class="mini" data-act="m-place-clear" style="margin-top:8px">不显示位置</button>':'')+'</div>'+
     '<button class="bigbtn bigbtn--ghost" data-act="m-stk" style="margin-bottom:10px">'+
-      (myStkCount?('＋ 插一张贴纸（库里 '+myStkCount+' 张）'):'＋ 插一张贴纸（库是空的）')+'</button>'+
+      (myStkCount?('＋ 插一张贴纸（共 '+myStkCount+' 张）'):'＋ 插一张贴纸（无）')+'</button>'+
       /* 第142单 · 已选图片：缩略图一排（每张带自己的「去掉」），带 n/9 计数。
          满了就把加图键换成提示，不再给它点（点了也会被发帖侧拦下，这里只是别让它看着能点）。 */
       (function(){
@@ -9006,7 +9006,7 @@ window.renderMoments=function(){
 
       (un?('<div class="momnew" data-act="m-readall">'+ico('eye')+'有 '+un+' 条新动态 · 点这里全部看我</div>'):'')+
       '<div class="momfeed" id="momFeed">'+momFeedHTML()+'</div>'+
-      '<div class="about">朋友圈 · 只你们两个人看得见</div>'+
+      '<div class="about">朋友圈</div>'+
     '</div>'+
   '</section>';
   /* 第95单 · 下滑收起封面：过封面后标题栏实体化（顶栏一直挂屏幕顶部，两个键位置不动） */
@@ -15447,7 +15447,7 @@ document.addEventListener('input',function(e){
   /* 第59单 · 聊天记录搜索框：只刷结果容器，**绝不重画弹层** —— 重画会把用户正打字的
      输入框换掉、光标和输入法状态一起丢（与 bubScale / 自定义 CSS 同一条铁律）。 */
   /* 第70单 · OSS 配置项：边打边存（不重绘设置页，否则输入框会被重建、光标丢） */
-  /* 第79单 · 发动态时自己填的所在位置（与预设 chip 同一个字段） */
+  /* 第79单 · 发动态时自己填的小尾巴（与预设 chip 同一个字段） */
   if(k==='momPlace'){
     RT.momPlace=String(t.value||'').trim().slice(0,20);
     return;
