@@ -8717,7 +8717,7 @@ window.momImgsOf=function(m){
         var list=window.momImgsOf(m);
         if(!list.length)return '';
         return '<div class="wx-mom-grid">'+list.map(function(s,i){
-          return '<button type="button" class="wx-mom-grid__item" data-act="m-img-view" data-mid="'+esc(m.id||'')+'" data-idx="'+i+'" aria-label="查看图片 '+(i+1)+'">'+
+          return '<button type="button" class="wx-mom-grid__item" data-act="m-img-view" data-mid="'+esc(m.id||'')+'" data-idx="'+i+'" data-src="'+esc(s)+'" aria-label="查看完整图片 '+(i+1)+'">'+
             '<img src="'+esc(s)+'" alt="图片 '+(i+1)+'" loading="lazy">'+
           '</button>';
         }).join('')+'</div>';
@@ -18112,11 +18112,18 @@ if(act==='m-stk'){RT.stkFor='mom';openPanelStk();return;}
       }
       if(act==='m-img-view'){
         var viewEl=el&&el.getAttribute('data-act')==='m-img-view'?el:(e.target&&e.target.closest?e.target.closest('[data-act="m-img-view"]'):null);
-        var mid=viewEl?(viewEl.getAttribute('data-mid')||''):'';
-        var idx=viewEl?Number(viewEl.getAttribute('data-idx')||0):0;
+        if(!viewEl)return;
+        if(e.preventDefault)e.preventDefault();
+        if(e.stopPropagation)e.stopPropagation();
+        var mid=viewEl.getAttribute('data-mid')||'';
+        var idx=Number(viewEl.getAttribute('data-idx')||0);
+        var directSrc=viewEl.getAttribute('data-src')||'';
         var mObj=typeof findMoment==='function'?findMoment(mid):null;
         var list=mObj&&typeof window.momImgsOf==='function'?window.momImgsOf(mObj):[];
-        if(list.length&&typeof window.openMomImgPreview==='function')window.openMomImgPreview(list,idx);
+        if(!list.length&&directSrc)list=[directSrc];
+        if(list.length&&typeof window.openMomImgPreview==='function'){
+          window.openMomImgPreview(list,idx);
+        }
         return;
       }
   if(act==='m-like'){momToggleLike(sid);return;}
